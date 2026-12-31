@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Done — Calm Focus. Daily Edge.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Done<span class="brand-dot">.</span></h1>
+          <p class="brand-tagline">Calm focus. Daily edge.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="refreshBtn"
+          class="icon-btn"
+          type="button"
+          title="Refresh & sync saved tasks"
+          aria-label="Refresh and verify saved tasks"
+        >
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span class="btn-label">Refresh</span>
+        </button>
+
+        <button
+          id="soundBtn"
+          class="icon-btn"
+          type="button"
+          title="Toggle calm completion chime"
+          aria-label="Toggle completion sound"
+          aria-pressed="true"
+        >
+          <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          id="themeBtn"
+          class="icon-btn"
+          type="button"
+          title="Switch light or dark theme"
+          aria-label="Switch theme"
+        >
+          <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="sunIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Competitive + Relaxing Momentum Strip -->
+    <section class="momentum-card" aria-label="Daily progress and rank">
+      <div class="momentum-main">
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="progress-ring" viewBox="0 0 88 88">
+            <circle class="ring-track" cx="44" cy="44" r="36" />
+            <circle id="ringFill" class="ring-fill" cx="44" cy="44" r="36" />
+          </svg>
+          <div class="ring-center">
+            <span id="ringPercent">0%</span>
+          </div>
+        </div>
+
+        <div class="rank-info">
+          <div class="rank-badge-row">
+            <span id="rankTier" class="rank-pill">Lv. 1 · Settler</span>
+            <span id="streakBadge" class="streak-pill" title="Consecutive days with a completed task">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2c.3 3.2-1.4 5.2-2.9 6.9C7.8 10.4 7 11.8 7 13.7A5 5 0 0 0 12 19a5 5 0 0 0 5-5c0-2.7-1.4-4.7-2.6-6.2-.2-.3-.7-.1-.7.3 0 1.3-.5 2.1-1.3 2.5.4-2.5-.2-5.4-1.4-8.6-.1-.3-.5-.2-.5.1z" opacity="0.25"/>
+                <path d="M12.5 2.5c.7 3.1-.5 5.4-2 7.2C9.2 11.2 8.5 12.5 8.5 14a3.5 3.5 0 0 0 7 0c0-2.2-1.2-3.9-2.2-5.2-.1 1-.6 1.9-1.5 2.3.7-2.3 1.1-5.2.7-8.6z"/>
+              </svg>
+              <span id="streakCount">0 day streak</span>
+            </span>
+          </div>
+          <p id="momentumMessage" class="momentum-message">
+            Start with one small win to set today's pace.
+          </p>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpProgressBar">
+              <div id="xpBarFill" class="xp-bar-fill"></div>
+            </div>
+            <div class="xp-labels">
+              <span id="xpCurrent">0 XP</span>
+              <span id="xpNext">100 XP to Lv. 2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="momentum-stats">
+        <div class="stat-tile">
+          <span class="stat-label">Today</span>
+          <strong id="statToday" class="stat-value">0 / 0</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Active</span>
+          <strong id="statActive" class="stat-value">0</strong>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">Personal Best</span>
+          <strong id="statBest" class="stat-value">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Layout: Tasks + Category Arena Sidebar -->
+    <main class="workspace">
+      <section class="tasks-column" aria-label="Task list">
+        <!-- Composer Card -->
+        <form id="taskForm" class="composer-card" novalidate>
+          <div class="composer-input-row">
+            <span class="composer-circle" aria-hidden="true"></span>
+            <input
+              id="taskInput"
+              type="text"
+              placeholder="What's one task worth finishing today?"
+              maxlength="160"
+              autocomplete="off"
+              aria-label="New task description"
+            />
+            <button id="addBtn" class="add-btn" type="submit">
+              <span>Add Task</span>
+            </button>
+          </div>
+
+          <div class="composer-meta-row">
+            <div class="meta-group">
+              <label for="categorySelect" class="meta-label">Type</label>
+              <select id="categorySelect" class="meta-select" aria-label="Task category"></select>
+            </div>
+
+            <div class="meta-group">
+              <label for="prioritySelect" class="meta-label">Value</label>
+              <select id="prioritySelect" class="meta-select" aria-label="Task XP value">
+                <option value="standard">Steady · +15 XP</option>
+                <option value="focus" selected>Focus · +25 XP</option>
+                <option value="peak">Peak · +40 XP</option>
+              </select>
+            </div>
+
+            <span id="inputError" class="input-error" role="alert" aria-live="polite"></span>
+          </div>
+        </form>
+
+        <!-- Category Filter Tabs + View Switch -->
+        <div class="filter-bar">
+          <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="Filter tasks by type"></div>
+
+          <div class="filter-controls">
+            <button
+              id="groupToggleBtn"
+              class="pill-toggle"
+              type="button"
+              aria-pressed="false"
+              title="Group active tasks by category"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              <span>Group</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Tasks Section -->
+        <section class="task-section" aria-labelledby="activeHeading">
+          <div class="section-header">
+            <h2 id="activeHeading">Active Tasks</h2>
+            <span id="activeCountBadge" class="count-badge">0</span>
+          </div>
+
+          <div id="activeListContainer" class="task-list-container"></div>
+
+          <div id="emptyActiveState" class="empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">🌿</div>
+            <p id="emptyActiveTitle" class="empty-title">All clear for now</p>
+            <p id="emptyActiveSub" class="empty-sub">Add a task above to keep your streak quietly moving.</p>
+          </div>
+        </section>
+
+        <!-- Completed Tasks Section (ALWAYS below all active tasks) -->
+        <section id="completedSection" class="task-section completed-section" aria-labelledby="completedHeading">
+          <div class="section-header">
+            <div class="section-title-group">
+              <h2 id="completedHeading">Completed</h2>
+              <span id="completedCountBadge" class="count-badge done-badge">0</span>
+            </div>
+            <button id="clearCompletedBtn" class="ghost-link-btn hidden" type="button">
+              Clear completed
+            </button>
+          </div>
+
+          <ul id="completedList" class="task-list" role="list"></ul>
+
+          <p id="emptyCompletedHint" class="completed-hint">
+            Tick a task's circle when you finish — it will strike through and rest right here.
+          </p>
+        </section>
+      </section>
+
+      <!-- Side Panel: Category Breakdown & Quiet Challenge -->
+      <aside class="insights-column" aria-label="Category progress and custom types">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3>By Category</h3>
+            <span class="panel-sub">Completion pace</span>
+          </div>
+          <div id="categoryBreakdown" class="breakdown-list"></div>
+
+          <button id="openAddCategoryBtn" class="dashed-add-btn" type="button">
+            + Add custom type
+          </button>
+
+          <form id="customCategoryForm" class="custom-cat-form hidden" novalidate>
+            <input
+              id="customCatName"
+              type="text"
+              placeholder="e.g. Mindfulness"
+              maxlength="24"
+              aria-label="Custom category name"
+            />
+            <div class="swatch-row" id="swatchRow" role="radiogroup" aria-label="Choose category color"></div>
+            <div class="custom-cat-actions">
+              <button type="submit" class="btn-sm primary">Create</button>
+              <button type="button" id="cancelCatBtn" class="btn-sm ghost">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card challenge-card">
+          <div class="panel-header">
+            <h3>Quiet Challenge</h3>
+            <span id="challengeDate" class="panel-sub">Today</span>
+          </div>
+          <p id="challengeText" class="challenge-text">
+            Complete 3 tasks across at least 2 categories to claim a Daily Balance bonus.
+          </p>
+          <div class="challenge-meter">
+            <div class="xp-bar-track">
+              <div id="challengeFill" class="xp-bar-fill warm"></div>
+            </div>
+            <span id="challengeStatus" class="challenge-status">0 / 3 done</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>Saved automatically in your browser</span>
+      <span class="footer-sep">·</span>
+      <span id="lastSavedLabel">Synced</span>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
