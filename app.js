@@ -105,6 +105,7 @@
       ],
       categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
       activeFilter: "all",
+      activeView: "liquid",
       groupByCategory: false,
       theme: "light",
       soundEnabled: true,
@@ -148,6 +149,7 @@
       tasks,
       categories,
       activeFilter,
+      activeView: raw.activeView === "list" ? "list" : "liquid",
       groupByCategory: Boolean(raw.groupByCategory),
       theme: raw.theme === "dark" ? "dark" : "light",
       soundEnabled: raw.soundEnabled !== false,
@@ -175,6 +177,8 @@
   let state = loadState();
   let selectedSwatch = SWATCH_COLORS[2];
   let editingTaskId = null;
+  let liquidController = null;
+  let liquidSelectedIndex = 0;
 
   // DOM references
   const els = {
@@ -209,6 +213,8 @@
     groupToggleBtn: document.getElementById("groupToggleBtn"),
 
     activeCountBadge: document.getElementById("activeCountBadge"),
+    viewLiquidBtn: document.getElementById("viewLiquidBtn"),
+    viewListBtn: document.getElementById("viewListBtn"),
     activeListContainer: document.getElementById("activeListContainer"),
     emptyActiveState: document.getElementById("emptyActiveState"),
     emptyActiveTitle: document.getElementById("emptyActiveTitle"),
@@ -556,7 +562,180 @@
     return li;
   }
 
+  function tintHex(hex, amount, mixWithWhite) {
+    const clean = (hex || "#2d6a4f").replace("#", "");
+    const num = parseInt(clean.length === 3 ? clean.replace(/(.)/g, "$1$1") : clean, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    const target = mixWithWhite ? 255 : 22;
+    const nr = Math.round(r + (target - r) * amount);
+    const ng = Math.round(g + (target - g) * amount);
+    const nb = Math.round(b + (target - b) * amount);
+    return `#${((1 << 24) + (nr << 16) + (ng << 8) + nb).toString(16).slice(1)}`;
+  }
+
+  function applyViewSwitchUI() {
+    const isLiquid = state.activeView === "liquid" && !state.groupByCategory;
+    if (els.viewLiquidBtn) {
+      els.viewLiquidBtn.classList.toggle("active", isLiquid);
+      els.viewLiquidBtn.setAttribute("aria-pressed", String(isLiquid));
+    }
+    if (els.viewListBtn) {
+      els.viewListBtn.classList.toggle("active", !isLiquid);
+      els.viewListBtn.setAttribute("aria-pressed", String(!isLiquid));
+    }
+  }
+
+  function destroyLiquidDeck() {
+    if (liquidController) {
+      liquidController.dispose();
+      liquidController = null;
+    }
+  }
+
+  function renderLiquidActiveDeck(activeTasks) {
+    const isDark = state.theme === "dark";
+    const safeIdx = Math.min(Math.max(0, liquidSelectedIndex), activeTasks.length - 1);
+    liquidSelectedIndex = safeIdx;
+
+    const slides = activeTasks.map((task, idx) => {
+      const cat = getCategory(task.categoryId);
+      const priorityInfo = XP_VALUES[task.priority] || XP_VALUES.focus;
+      return {
+        title: task.title,
+        categoryName: cat.name,
+        xpLabel: `+${priorityInfo.xp} XP`,
+        accent: cat.color,
+        background: isDark ? tintHex(cat.color, 0.72, false) : tintHex(cat.color, 0.84, true),
+        color: isDark ? "#ecf4ef" : "#18261f",
+        mutedColor: isDark ? "rgba(236, 244, 239, 0.62)" : "rgba(24, 38, 31, 0.56)",
+        ringColor: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(24, 38, 31, 0.055)",
+        pillBg: isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(255, 255, 255, 0.78)",
+        xpBg: isDark ? "rgba(230, 168, 79, 0.18)" : "rgba(196, 129, 43, 0.14)",
+        xpColor: isDark ? "#f0ba6a" : "#a86614",
+        footer:
+          activeTasks.length > 1
+            ? `${priorityInfo.label} · Swipe or drag for next (${idx + 1} of ${activeTasks.length})`
+            : `${priorityInfo.label} · Tick below when finished`,
+      };
+    });
+
+    const wrap = document.createElement("div");
+    wrap.className = "liquid-deck-wrap";
+
+    const stage = document.createElement("div");
+    wrap.appendChild(stage);
+
+    const bar = document.createElement("div");
+    bar.className = "liquid-deck-bar";
+
+    const dotsWrap = document.createElement("div");
+    dotsWrap.className = "deck-dots";
+    const dotButtons = activeTasks.map((_, idx) => {
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = `deck-dot ${idx === safeIdx ? "active" : ""}`;
+      dot.setAttribute("aria-label", `Go to active task ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        if (liquidController) liquidController.goTo(idx);
+      });
+      dotsWrap.appendChild(dot);
+      return dot;
+    });
+
+    const counter = document.createElement("span");
+    counter.className = "deck-counter";
+    counter.textContent = `${safeIdx + 1} / ${activeTasks.length}`;
+    dotsWrap.appendChild(counter);
+
+    const actions = document.createElement("div");
+    actions.className = "deck-actions";
+
+    const completeBtn = document.createElement("button");
+    completeBtn.type = "button";
+    completeBtn.className = "deck-complete-btn";
+    completeBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>Mark Done</span>
+    `;
+    completeBtn.addEventListener("click", () => {
+      const currentTask = activeTasks[liquidSelectedIndex];
+      if (currentTask) toggleTask(currentTask.id);
+    });
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "deck-icon-btn";
+    editBtn.title = "Edit task";
+    editBtn.setAttribute("aria-label", "Edit current task");
+    editBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+      </svg>
+    `;
+    editBtn.addEventListener("click", () => {
+      const currentTask = activeTasks[liquidSelectedIndex];
+      if (!currentTask) return;
+      state.activeView = "list";
+      editingTaskId = currentTask.id;
+      saveState();
+      render();
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "deck-icon-btn delete";
+    delBtn.title = "Delete task";
+    delBtn.setAttribute("aria-label", "Delete current task");
+    delBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"></polyline>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        <path d="M10 11v6"></path>
+        <path d="M14 11v6"></path>
+      </svg>
+    `;
+    delBtn.addEventListener("click", () => {
+      const currentTask = activeTasks[liquidSelectedIndex];
+      if (currentTask) deleteTask(currentTask.id);
+    });
+
+    actions.append(completeBtn, editBtn, delBtn);
+    bar.append(dotsWrap, actions);
+    wrap.appendChild(bar);
+    els.activeListContainer.appendChild(wrap);
+
+    if (typeof window.createLiquidDrag === "function") {
+      liquidController = window.createLiquidDrag(stage, {
+        items: slides,
+        initialIndex: safeIdx,
+        duration: 0.85,
+        dragSensitivity: 1,
+        distortion: 1,
+        dispersion: 1,
+        shine: 1,
+        draggable: true,
+        keyboard: true,
+        showArrows: true,
+        loop: true,
+        ariaLabel: "Active tasks carousel",
+        onIndexChange: (nextIdx) => {
+          liquidSelectedIndex = nextIdx;
+          dotButtons.forEach((d, i) => d.classList.toggle("active", i === nextIdx));
+          counter.textContent = `${nextIdx + 1} / ${activeTasks.length}`;
+        },
+      });
+    }
+  }
+
   function renderTaskLists() {
+    destroyLiquidDeck();
+    applyViewSwitchUI();
+
     const filtered = state.activeFilter === "all"
       ? state.tasks
       : state.tasks.filter((t) => t.categoryId === state.activeFilter);
@@ -610,6 +789,8 @@
           block.append(heading, ul);
           els.activeListContainer.appendChild(block);
         });
+      } else if (state.activeView === "liquid" && editingTaskId === null) {
+        renderLiquidActiveDeck(activeTasks);
       } else {
         const ul = document.createElement("ul");
         ul.className = "task-list";
@@ -850,6 +1031,24 @@
     render();
   });
 
+  if (els.viewLiquidBtn) {
+    els.viewLiquidBtn.addEventListener("click", () => {
+      state.activeView = "liquid";
+      state.groupByCategory = false;
+      editingTaskId = null;
+      saveState();
+      render();
+    });
+  }
+
+  if (els.viewListBtn) {
+    els.viewListBtn.addEventListener("click", () => {
+      state.activeView = "list";
+      saveState();
+      render();
+    });
+  }
+
   els.clearCompletedBtn.addEventListener("click", () => {
     const before = state.tasks.length;
     state.tasks = state.tasks.filter((t) => {
@@ -887,6 +1086,9 @@
     state.theme = state.theme === "dark" ? "light" : "dark";
     saveState();
     applyTheme();
+    if (state.activeView === "liquid" && !state.groupByCategory) {
+      renderTaskLists();
+    }
   });
 
   // Custom Category Creation
