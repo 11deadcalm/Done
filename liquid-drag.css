@@ -1,0 +1,321 @@
+/* LiquidDrag — WebGL2 liquid-edge carousel adapted for Done */
+
+.liquid-deck-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.liquid-drag {
+  position: relative;
+  width: 100%;
+  height: 292px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  container-type: size;
+  user-select: none;
+  -webkit-user-select: none;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.25s ease;
+}
+
+.liquid-drag:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.liquid-drag__canvas,
+.liquid-drag__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.liquid-drag__fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 64px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.55), transparent 72%);
+}
+
+[data-theme="dark"] .liquid-drag__fallback {
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.08), transparent 72%);
+}
+
+.liquid-drag__fallback-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.liquid-drag__fallback-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 3.2cqw, 1.85rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  max-width: 100%;
+}
+
+.liquid-drag__fallback-hint {
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.liquid-drag__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.liquid-drag__arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(32px, 11cqh, 42px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(240, 244, 240, 0.92));
+  color: #24332b;
+  border-radius: 50%;
+  border: 1px solid rgba(24, 38, 31, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  padding: 0;
+  z-index: 4;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+[data-theme="dark"] .liquid-drag__arrow {
+  background: linear-gradient(180deg, rgba(36, 49, 43, 0.92), rgba(24, 33, 29, 0.92));
+  color: #e8f0eb;
+  border-color: rgba(232, 240, 235, 0.14);
+}
+
+.liquid-drag__arrow::before {
+  content: '';
+  position: absolute;
+  width: max(44px, 100%);
+  height: max(44px, 100%);
+}
+
+.liquid-drag__arrow:enabled:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.liquid-drag__arrow:enabled:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.liquid-drag__arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.liquid-drag__prev {
+  left: 14px;
+}
+
+.liquid-drag__next {
+  right: 14px;
+}
+
+.liquid-drag__drag-hint {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.62);
+  color: rgba(24, 38, 31, 0.72);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 3;
+  backdrop-filter: blur(6px);
+}
+
+[data-theme="dark"] .liquid-drag__drag-hint {
+  background: rgba(17, 23, 20, 0.56);
+  color: rgba(232, 240, 235, 0.72);
+}
+
+/* Action bar beneath the LiquidDrag deck */
+.liquid-deck-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.deck-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.deck-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--border-strong);
+  cursor: pointer;
+  transition: width 0.22s ease, background-color 0.22s ease;
+}
+
+.deck-dot.active {
+  width: 22px;
+  background: var(--accent);
+}
+
+.deck-counter {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deck-complete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.12s ease;
+}
+
+[data-theme="dark"] .deck-complete-btn {
+  color: #0e1a14;
+}
+
+.deck-complete-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.deck-complete-btn:active {
+  transform: translateY(0);
+}
+
+.deck-complete-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.deck-icon-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.deck-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.deck-icon-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--surface-muted);
+}
+
+.deck-icon-btn.delete:hover {
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
+}
+
+/* View Switcher (Liquid / List) inside Active Tasks header */
+.view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.view-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.view-switch-btn.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.view-switch-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-width: 540px) {
+  .liquid-drag {
+    height: 256px;
+  }
+
+  .liquid-deck-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
